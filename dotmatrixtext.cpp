@@ -97,15 +97,15 @@ bool ribi::DotMatrixText::GetMatrix(const int x, const int y) const noexcept
   assert(y < GetMatrixHeight());
   assert(!m_v.empty());
   assert(m_v[0]);
-  const int char_width  = m_v[0]->GetMatrixWidth()  + m_spacing;
-  const int char_height = m_v[0]->GetMatrixHeight() + m_spacing;
-  const int line_index = y / char_height;
-  const int char_x     = x % char_width;
-  const int char_y     = y % char_height;
+  const int line_height = m_v[0]->GetMatrixHeight() + m_spacing;
+  const int line_index  = y / line_height;
+  const int line_y      = y % line_height;
   assert(line_index < static_cast<int>(m_v.size()));
-  assert(m_v[line_index]);
-  if (char_y >= m_v[line_index]->GetMatrixHeight()) return false;
-  return m_v[line_index]->GetMatrix(char_x,char_y);
+  const boost::shared_ptr<const DotMatrixString>& line = m_v[line_index];
+  assert(line);
+  //Below a line, or right of a line that is shorter than the longest line
+  if (line_y >= line->GetMatrixHeight() || x >= line->GetMatrixWidth()) return false;
+  return line->GetMatrix(x, line_y);
 }
 
 int ribi::DotMatrixText::GetMatrixHeight() const noexcept
